@@ -1,0 +1,13 @@
+{
+  "model": "otsu_baseline",
+  "type": "classical_class_agnostic",
+  "device": "CPU",
+  "val_loc_AP50": 0.02431429481358954,
+  "val_loc_top1_recall50": 0.09352517985611511,
+  "val_loc_top1_mean_iou": 0.18497214620552915,
+  "test_loc_AP50": 0.03626671977233314,
+  "test_loc_top1_recall50": 0.11498257839721254,
+  "test_loc_top1_mean_iou": 0.17968060432643557,
+  "test_ms_per_img": 18.16,
+  "test_fps": 55.05
+}

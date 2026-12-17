@@ -1,0 +1,328 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\sloppy
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setlist{topsep=2.5pt, partopsep=0pt, itemsep=1.5pt, parsep=0pt, leftmargin=1.1cm}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\let\oldthebibliography\thebibliography
+\renewcommand\thebibliography[1]{\oldthebibliography{#1}\footnotesize\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}}
+
+\title{Detec\c{c}\~ao de Les\~oes Mam\'arias em Ultrassom (BUS-BRA):\\
+Compara\c{c}\~ao entre Detectores de Dois Est\'agios e Est\'agio \'Unico com Divis\~ao por Paciente}
+
+\author{Cl\'audio Roberto Silveira Eloy Junior\inst{1}}
+
+\address{Programa de P\'os-Gradua\c{c}\~ao em Engenharia El\'etrica (PPGEEC)\\
+Universidade Federal do Rec\^oncavo da Bahia (UFRB) -- Cruz das Almas -- BA -- Brasil
+\email{claudio.rsejr@gmail.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+Detectar n\'odulos mam\'arios em ultrassom \'e dif\'icil devido ao ru\'ido \textit{speckle}, \`a varia\c{c}\~ao de tamanho das les\~oes e \`as diferen\c{c}as entre aparelhos. Comparamos detectores de dois est\'agios (\textit{Faster R-CNN}) e de est\'agio \'unico (\textit{SSD300-VGG16} e \textit{YOLO11s}) na localiza\c{c}\~ao e distin\c{c}\~ao de les\~oes benignas e malignas na base brasileira BUS-BRA (1.875 imagens; 1.064 pacientes). Ap\'os auditar os dados e congelar uma divis\~ao por paciente, treinamos tr\^es sementes com o mesmo aumento de dados, comparando com Otsu e \textit{Faster R-CNN} congelado. No teste, o \textit{Faster R-CNN} com ajuste fino atingiu $\text{mAP@0.50}=0{,}854\pm 0{,}020$ e liderou em $\text{mAP@0.50:0.95}$ ($0{,}578\pm 0{,}024$), enquanto o \textit{SSD300-VGG16} ficou dentro do desvio em $\text{mAP@0.50}$ ($0{,}831\pm 0{,}022$) a 85,6 FPS. As principais limita\c{c}\~oes s\~ao a falta de valida\c{c}\~ao externa e marcadores cl\'inicos gravados nas imagens.
+\end{resumo}
+
+\section{Introdu\c{c}\~ao}
+
+No Brasil, o c\^ancer de mama feminina \'e o tumor mais frequente entre mulheres (sem pele n\~ao melanoma), com 73.610 novos casos anuais estimados para 2023--2025, ou 30,1\% dos tumores femininos \cite{santos2023estimativa}. A ultrassonografia em modo B \'e muito usada como exame complementar por ser n\~ao invasiva, sem radia\c{c}\~ao ionizante, mais barata e \'util em mamas densas. Por outro lado, o exame depende muito do operador, pois ru\'ido \textit{speckle}, sombras ac\'usticas e n\'odulos de apar\^encia parecida dificultam o laudo: em 110 massas biopsiadas avaliadas por dois radiologistas no Brasil, \cite{nascimento2009birads} encontraram acur\'acia de 60,9\%--63,6\% e concord\^ancia global apenas moderada no BI-RADS ($\kappa=0{,}50$; $\kappa=0{,}29$ nas bordas).
+
+Sistemas CAD com redes convolucionais profundas t\^em sido propostos para segmentar, localizar e classificar les\~oes mam\'arias \cite{diniz2024efficientensemble,ribeiro2026ensemble}. Ainda assim, \'e comum encontrar falhas metodol\'ogicas nesses estudos: falta de auditoria nas anota\c{c}\~oes, divis\~ao por imagem que mistura exames do mesmo paciente entre treino e teste, m\'etricas de uma \'unica execu\c{c}\~ao sem desvio padr\~ao e compara\c{c}\~oes com aumento de dados desigual entre modelos.
+
+Neste trabalho, usamos a base brasileira \textbf{BUS-BRA} \cite{gomezflores2024busbra}, coletada no Instituto Nacional de C\^ancer (INCA-RJ), com diagn\'ostico por bi\'opsia, BI-RADS, m\'ascaras manuais, c\'odigo do paciente e quatro modelos de aparelho. A base combina relev\^ancia para o Sistema \'Unico de Sa\'ude (SUS) com metadados que permitem checar vieses de coleta e separar pacientes corretamente.
+
+Nossa pergunta de pesquisa \'e: \emph{``Em imagens de ultrassom de mama do conjunto BUS-BRA, como detectores de dois est\'agios (Faster R-CNN) e de est\'agio \'unico (SSD e YOLO) se comparam na localiza\c{c}\~ao e distin\c{c}\~ao de les\~oes benignas e malignas sob divis\~ao estrita por paciente, e de que forma a escala da les\~ao e o aparelho de aquisi\c{c}\~ao influenciam seus erros?''} Para respond\^e-la, auditamos os dados, congelamos uma divis\~ao por paciente, treinamos tr\^es sementes fixas com aumento alinhado frente a duas linhas de base, adotamos m\'etricas voltadas ao falso negativo maligno e analisamos erros e limita\c{c}\~oes.
+
+\section{Trabalhos Relacionados}
+
+Na detec\c{c}\~ao de objetos com redes neurais profundas, os m\'etodos costumam ser divididos entre arquiteturas de dois est\'agios e de est\'agio \'unico. Nos detectores de \textbf{dois est\'agios}, \cite{ren2015fasterrcnn} propuseram o \textit{Faster R-CNN}, que gera regi\~oes candidatas diretamente dentro da rede por meio da \textit{Region Proposal Network} (RPN) com \^ancoras em v\'arias escalas e propor\c{c}\~oes, refinando em seguida a caixa e a classe em uma segunda etapa. Esse desenho atingiu 73,2\% de mAP no PASCAL VOC 2007 (e 42,7\% de $\text{AP}_{50}$ no COCO) a 5--7 FPS na vers\~ao original com VGG-16, priorizando precis\~ao na localiza\c{c}\~ao.
+
+Nos detectores de \textbf{est\'agio \'unico}, as caixas e classes s\~ao previstas de uma s\'o vez, sem etapa separada de propostas. \cite{redmon2016yolov1} apresentaram o YOLO (You Only Look Once), tratando a detec\c{c}\~ao como regress\~ao direta sobre uma grade $7\times 7$ (63,4\% de mAP no VOC 2007 a 45 FPS). Os autores observaram que o modelo gerava menos falsos positivos de fundo que detectores baseados em propostas, mas cometia mais erros de localiza\c{c}\~ao, especialmente em objetos pequenos. A linhagem YOLO continuou evoluindo em velocidade e arquitetura at\'e vers\~oes recentes \textit{anchor-free}, como o YOLO11 implementado na biblioteca Ultralytics \cite{jocher2024ultralytics}. Na mesma linha de est\'agio \'unico, \cite{liu2016ssd} propuseram o \textit{Single Shot MultiBox Detector} (SSD), que usa caixas padr\~ao (\textit{default boxes}) sobre seis mapas de caracter\'isticas em escalas diferentes extra\'idos de uma VGG-16, combinados com \textit{Hard Negative Mining} (3:1) e aumento de escala (\textit{zoom-out}) para melhorar objetos pequenos, chegando a 74,3\%--77,2\% no VOC 2007 a 46--59 FPS. J\'a fora do aprendizado profundo, o m\'etodo cl\'assico de \cite{otsu1979threshold} calcula um limiar global que maximiza a vari\^ancia entre fundo e objeto, servindo como refer\^encia simples para localizar regi\~oes mais escuras no ultrassom.
+
+Voltando ao ultrassom mam\'ario no Brasil, \cite{gomezflores2024busbra} publicaram o conjunto BUS-BRA (1.875 imagens de 1.064 pacientes do INCA-RJ) justamente para avaliar sistemas CAD em dados cl\'inicos nacionais. Em trabalhos recentes da comunidade da SBC, \cite{diniz2024efficientensemble} propuseram o \textit{EfficientEnsemble}, combinando filtro guiado, filtro da mediana, aumento de dados balanceado e um conjunto de redes EfficientNet-B0/B1/B2 na base BUSI (664 imagens), chegando a 96,67\% de acur\'acia e 94,12\% de sensibilidade. Contudo, o m\'etodo depende do recorte manual pr\'evio da les\~ao (sem o recorte da ROI, a sensibilidade da EfficientNet-B0 caiu de 85,33\% para 80,01\%) e usou divis\~ao \'unica sem identificar pacientes. Mais recentemente, \cite{ribeiro2026ensemble} trabalharam diretamente sobre o BUS-BRA com um \textit{ensemble} ponderado de U-Net++, DeepLabV3+ e Swin-UNet seguido de p\'os-processamento morfol\'ogico (usando inclusive limiar h\'ibrido de Otsu) em divis\~ao fixa 80/10/10 por paciente, atingindo IoU de 85,62\% e Dice de 93,17\%. Apesar do bom resultado, o estudo trata apenas de segmenta\c{c}\~ao bin\'aria (sem diferenciar benigno de maligno), roda uma \'unica semente e aplica espelhamento vertical no treino.
+
+Nosso trabalho complementa esses estudos ao avaliar a \textbf{detec\c{c}\~ao conjunta} (localizar o n\'odulo e classificar benigno vs.\ maligno) diretamente na imagem inteira do BUS-BRA, com auditoria pr\'evia das anota\c{c}\~oes, tr\^es sementes fixas e an\'alise detalhada de erros por tamanho da les\~ao, aparelho e BI-RADS.
+
+\section{Materiais e M\'etodos}
+
+\subsection{Conjunto de Dados, Licen\c{c}a e Auditoria Pr\'evia}
+
+Usamos o conjunto \textbf{BUS-BRA} \cite{gomezflores2024busbra}, obtido no Zenodo (DOI \texttt{10.5281/zenodo.8231412}, MD5 \texttt{1F8B2BE6476D58FC97BFB5E5A1EA9BAB}), com licen\c{c}a \textbf{CC BY 4.0} no reposit\'orio e uso permissivo declarado em \texttt{LICENSE.txt}. Auditamos as 1.875 imagens, 1.875 m\'ascaras, \texttt{bus\_data.csv} e os arquivos \texttt{5-fold-cv.csv} e \texttt{10-fold-cv.csv} via \texttt{scripts/01\_audit\_busbra.py} (Tabela~\ref{tab:auditoria} e Figura~\ref{fig:auditoria}).
+
+\begin{table}[htb]
+\centering
+\caption{Resumo quantitativo da auditoria pr\'evia no conjunto BUS-BRA.}
+\label{tab:auditoria}
+\footnotesize
+\begin{tabular}{@{}p{3.2cm}p{11.1cm}@{}}
+\toprule
+\textbf{Dimens\~ao auditada} & \textbf{Achado medido no conjunto completo} \\
+\midrule
+Contagem e integridade & 1.875 imagens (\texttt{L} 8-bit), 1.875 m\'ascaras bin\'arias ($\{0,1\}$, 1 componente cada), 0 faltantes e 0 duplicatas exatas (SHA-256). \\
+Pacientes (\texttt{Case}) & 1.064 pacientes \'unicos (811 com 2 vistas \texttt{-l}/\texttt{-r}; 253 com 1 vista \texttt{-s}). \\
+Patologia (bi\'opsia) & 1.268 benignas (67,6\%; 722 pac.) vs.\ 607 malignas (32,4\%; 342 pac.), raz\~ao 2,1:1. \\
+BI-RADS / Histologia & BI-RADS 2 (562), 3 (463), 4 (693), 5 (157); 28 subtipos (fibroadenoma: 835; CDI: 520). \\
+Aparelhos (\texttt{Device}) & GE Logiq 7 (902; 31,6\% M), GE Logiq 5 (809; 30,0\% M), Toshiba Aplio 300 (139; 48,9\% M) e U-Systems (25; 44,0\% M). \\
+Resolu\c{c}\~oes & 713 dimens\~oes distintas; largura 240--579 px (med.\ 286), altura 268--478 px (med.\ 383). \\
+Escala das les\~oes & \'Area relativa 0,61\%--57,5\% (med.\ geral 6,2\%; benignas 4,6\% vs.\ malignas 10,2\%, 2,2$\times$); 12 les\~oes tocam a borda. \\
+Defeitos encontrados & 1 caixa divergente (\texttt{bus\_0845-s}, $\text{IoU}=0{,}371$); 4 alturas incorretas no CSV; 1 paciente (\texttt{856}) com BI-RADS 4 (\texttt{-l}) e 5 (\texttt{-r}). \\
+Artefatos ($n=24$) & Texto cl\'inico/marca queimados em 19/24 (79,2\%); \textit{calipers} nas bordas da les\~ao em 12/24 (50,0\%: GE5 4/6, GE7 3/6, Toshiba 5/6, U-Sys.\ 0/6). \\
+Splits oficiais CV & Coluna \texttt{kFold} (teste): 0 vazamentos; colunas internas \texttt{valid\_*}: \textbf{201 a 245 pacientes vazados} entre treino e valida\c{c}\~ao. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig1_r1_audit_overview.png}
+\caption{Auditoria pr\'evia do BUS-BRA: (a) patologia por aparelho, (b) distribui\c{c}\~ao de resolu\c{c}\~oes por equipamento, (c) \'area relativa da les\~ao por patologia e (d) categorias BI-RADS vs.\ bi\'opsia.}
+\label{fig:auditoria}
+\end{figure}
+
+A auditoria revelou quatro pontos importantes antes do treino. Primeiro, em \texttt{bus\_0845-s}, a caixa \texttt{BBOX} do CSV (\texttt{[214,77,164,100]}) engloba muito fundo e diverge da m\'ascara (\texttt{[291,107,87,70]}, $\text{IoU}=0{,}371$, Figura~\ref{fig:anomalia}), e quatro imagens (\texttt{bus\_0856-l}, \texttt{bus\_0857-r}, \texttt{bus\_0912-l}, \texttt{bus\_0990-l}) tinham \texttt{Height} errado no CSV; por isso, \textbf{extra\'imos todas as 1.875 caixas direto das m\'ascaras bin\'arias}. Segundo, em \texttt{5-fold-cv.csv} e \texttt{10-fold-cv.csv}, \texttt{kFold} isola os pacientes no teste, mas \texttt{valid\_*} mistura vistas \texttt{-l}/\texttt{-r} do mesmo paciente entre treino e valida\c{c}\~ao em 201--245 casos por dobra, motivando nossa pr\'opria divis\~ao por paciente. Terceiro, os aparelhos minorit\'arios t\^em taxa maligna maior (44\%--49\% vs.\ 30\%--32\% nos GE) e les\~oes malignas s\~ao 2,2$\times$ maiores. Quarto, em 24 imagens inspecionadas (6 por aparelho), 79,2\% tinham textos gravados na tela e 50,0\% tinham \textit{calipers} (\texttt{+}, \texttt{x}, \texttt{A}, \texttt{B}) nas bordas da les\~ao, gerando risco de \textit{shortcut learning} (Se\c{c}\~ao~\ref{sec:limitacoes}).
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig_audit_bus0845.png}
+\caption{Defeito de anota\c{c}\~ao em \texttt{bus\_0845-s}: caixa do CSV (ciano) vs.\ contorno da m\'ascara (verde tracejado, $\text{IoU}=0{,}371$), al\'em de \textit{calipers} (\texttt{1+}, \texttt{2x}) e texto gravado na imagem.}
+\label{fig:anomalia}
+\end{figure}
+
+\subsection{Divis\~ao Estrita por Paciente}
+
+Antes de treinar qualquer modelo, congelamos uma divis\~ao por paciente (\texttt{Case}, semente \texttt{2026}, via \texttt{scripts/02\_create\_splits.py}) estratificada por $\text{Pathology}\times\text{Device}$ na propor\c{c}\~ao aproximada de 70\% treino, 15\% valida\c{c}\~ao e 15\% teste (Tabela~\ref{tab:split}), verificando que nenhum paciente aparece em mais de um conjunto. Os limites de tamanho da les\~ao (\textit{pequena} $\le 4{,}02\%$, \textit{m\'edia} de $4{,}02\%$ a $9{,}64\%$ e \textit{grande} $>9{,}64\%$ da \'area da imagem) foram calculados apenas sobre o treino, e o teste permaneceu guardado at\'e a avalia\c{c}\~ao final.
+
+\begin{table}[htb]
+\centering
+\caption{Divis\~ao congelada por paciente estratificada por Patologia $\times$ Aparelho (0 vazamentos).}
+\label{tab:split}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Parti\c{c}\~ao} & \textbf{Imagens (\%)} & \textbf{Pacientes (\%)} & \textbf{Ben.\ / Mal.} & \textbf{\% Mal.} & \textbf{GE5 / GE7} & \textbf{Tosh.\ / U-Sys.} \\
+\midrule
+Treino     & 1.310 (69,9\%) & 744 (69,9\%) & 888 / 422 & 32,2\% & 565 / 630 & 97 / 18 \\
+Valida\c{c}\~ao & 278 (14,8\%)   & 160 (15,0\%) & 186 / 92  & 33,1\% & 119 / 135 & 20 / 4 \\
+Teste      & 287 (15,3\%)   & 160 (15,0\%) & 194 / 93  & 32,4\% & 125 / 137 & 22 / 3 \\
+\midrule
+\textbf{Total} & \textbf{1.875 (100\%)} & \textbf{1.064 (100\%)} & \textbf{1.268 / 607} & \textbf{32,4\%} & \textbf{809 / 902} & \textbf{139 / 25} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modelos, Linhas de Base e Protocolo de Treino}
+
+Todos os detectores neurais partiram de pesos pr\'e-treinados no COCO e foram treinados nas mesmas \textbf{tr\^es sementes fixas} (\texttt{42, 123, 2026}) por \textbf{30 \'epocas}, usando AdamW (aquecimento linear de 2 \'epocas, decaimento cosseno e \textit{weight decay} de $10^{-4}$) e salvando o melhor peso pela m\'etrica $\text{mAP@0.50}$ na valida\c{c}\~ao. Para que a compara\c{c}\~ao fosse justa, aplicamos o mesmo \textit{data augmentation} em todos os modelos: espelhamento horizontal ($p=0{,}5$) e leve varia\c{c}\~ao de brilho e contraste ($\pm 15\%$). Evitamos espelhamento vertical para n\~ao inverter a dire\c{c}\~ao f\'isica da sombra ac\'ustica, e desativamos \textit{Mosaic}, \textit{MixUp}, \textit{Copy-Paste}, \textit{Random Erasing} e rota\c{c}\~oes no Ultralytics:
+
+\begin{enumerate}
+    \item \textbf{Otsu (Linha de base cl\'assica):} suaviza\c{c}\~ao Gaussiana ($\sigma=3$), recorte de 5\% nas bordas, limiar global de \cite{otsu1979threshold} para destacar regi\~oes escuras, abertura e fechamento morfol\'ogicos ($5\times 5$) e ordena\c{c}\~ao dos componentes conectados (apenas localiza\c{c}\~ao, sem classificar benigno/maligno).
+    \item \textbf{Faster R-CNN congelado (Linha de base neural):} \texttt{fasterrcnn\_resnet50\_fpn\_v2} do TorchVision 0.21.0 (lado menor 512 px, m\'aximo 640 px, \textit{batch} 6, $\text{lr}=2\times 10^{-4}$, FP16), mantendo o \textit{backbone} ResNet-50 congelado (\texttt{trainable\_backbone\_layers=0}, com 19,8M de 43,3M par\^ametros trein\'aveis) para medir quanto o ajuste dos filtros realmente ajuda no ultrassom.
+    \item \textbf{Faster R-CNN com ajuste fino (Dois est\'agios):} mesma arquitetura \cite{ren2015fasterrcnn} com todos os 43,3M par\^ametros liberados (\texttt{trainable\_backbone\_layers=5}, $\text{lr}=10^{-4}$, FP16).
+    \item \textbf{SSD300-VGG16 (Est\'agio \'unico cl\'assico):} implementa\c{c}\~ao de \cite{liu2016ssd} sobre VGG-16 (entrada $300\times 300$, 23,9M par\^ametros, \textit{batch} 8, $\text{lr}=2\times 10^{-4}$, em FP32 para manter estabilidade num\'erica).
+    \item \textbf{YOLO11s (Est\'agio \'unico \textit{anchor-free}):} vers\~ao da Ultralytics \cite{jocher2024ultralytics} na fam\'ilia iniciada por \cite{redmon2016yolov1} (9,46M par\^ametros, \texttt{imgsz=512}, \textit{batch} 16, $\text{lr}_0=10^{-3}$, FP16, deixando ativos apenas \texttt{fliplr=0.5} e \texttt{hsv\_v=0.15}).
+\end{enumerate}
+
+Todos os treinos e testes de velocidade foram feitos na mesma m\'aquina (AMD Ryzen 5 5600, 16 GB de RAM, GPU NVIDIA GeForce RTX 3060 Ti de 8 GB, PyTorch 2.6.0+cu124, Windows 11).
+
+\subsection{Avalia\c{c}\~ao Unificada e M\'etricas}
+
+As predi\c{c}\~oes de todos os detectores (confian\c{c}a $\ge 0{,}01$, NMS com $\text{IoU}=0{,}50$ e limite de 50 caixas por imagem) foram salvas em JSON e avaliadas pelo mesmo script independente (\texttt{scripts/metrics\_utils.py}), sempre reportando m\'edia $\pm$ desvio padr\~ao nas 3 sementes. Medimos $\text{mAP@0.50}$ (interpola\c{c}\~ao \textit{all-point}), $\text{mAP@0.50:0.95}$ (para avaliar a precis\~ao da caixa) e $\text{AP}_{50}$ separado por classe, al\'em da localiza\c{c}\~ao pura ($\text{loc\_AP}_{50}$, $\text{Recall Top-1@0.50}$ e $\text{IoU Top-1}$). Pensando no custo cl\'inico de deixar passar um tumor maligno, tamb\'em avaliamos a \textbf{Sensibilidade (Recall) e o F1 da classe maligna}, definindo o limiar de confian\c{c}a $\tau^*$ somente na valida\c{c}\~ao (maximizando o F1 maligno). A velocidade de infer\^encia em \textit{FPS} (\textit{batch} = 1) foi medida nas 287 imagens de teste na RTX 3060 Ti, ap\'os 20 itera\c{c}\~oes de aquecimento e sincroniza\c{c}\~ao CUDA.
+
+\section{Resultados e An\'alise de Erros}
+
+\subsection{Comparativo Global e Linhas de Base}
+
+A Tabela~\ref{tab:resultados_principais} e a Figura~\ref{fig:tradeoff} resumem os resultados e a rela\c{c}\~ao entre velocidade e precis\~ao no conjunto de teste (287 imagens de 160 pacientes).
+
+\begin{table}[htb]
+\centering
+\caption{Desempenho no conjunto de teste (m\'edia $\pm$ DP em 3 sementes; Otsu determin\'istico). Limiar operacional $\tau^*$ definido na valida\c{c}\~ao (m\'edia: Cong.\ 0,77; YOLO 0,27; SSD 0,59; FT 0,55).}
+\label{tab:resultados_principais}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{mAP@0.50} & \textbf{mAP@0.50:0.95} & \textbf{AP50 (B / M)} & \textbf{loc\_AP50} & \textbf{Rec.\ Mal.} & \textbf{F1 Mal.} & \textbf{FPS} \\
+\midrule
+Otsu (Cl\'assica, CPU) & --- & --- & --- & $0{,}036$ & --- & --- & $55{,}1$ \\
+FRCNN Cong.\ (Base) & $0{,}807\pm 0{,}007$ & $0{,}504\pm 0{,}018$ & $0{,}889/0{,}726$ & $0{,}951$ & $0{,}695\pm 0{,}038$ & $0{,}651\pm 0{,}029$ & $25{,}8\pm 1{,}5$ \\
+YOLO11s (1-Est.) & $0{,}739\pm 0{,}031$ & $0{,}508\pm 0{,}033$ & $0{,}850/0{,}628$ & $\mathbf{0{,}971}$ & $\mathbf{0{,}756\pm 0{,}038}$ & $0{,}685\pm 0{,}013$ & $61{,}5\pm 17{,}1$ \\
+SSD300-VGG16 & $0{,}831\pm 0{,}022$ & $0{,}493\pm 0{,}018$ & $0{,}902/0{,}761$ & $0{,}951$ & $0{,}713\pm 0{,}078$ & $0{,}686\pm 0{,}031$ & $\mathbf{85{,}6\pm 2{,}3}$ \\
+FRCNN FT (2-Est.) & $\mathbf{0{,}854\pm 0{,}020}$ & $\mathbf{0{,}578\pm 0{,}024}$ & $\mathbf{0{,}929/0{,}779}$ & $0{,}968$ & $0{,}720\pm 0{,}047$ & $\mathbf{0{,}710\pm 0{,}013}$ & $26{,}2\pm 1{,}4$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.87\textwidth]{figures/fig2b_tradeoff_fps_map.png}
+\caption{Rela\c{c}\~ao entre velocidade de infer\^encia (FPS na RTX 3060 Ti, \textit{batch} = 1) e precis\~ao no teste ($\text{mAP@0.50}$ em c\'irculos e $\text{mAP@0.50:0.95}$ em quadrados; barras mostram $\pm 1$ DP em 3 sementes).}
+\label{fig:tradeoff}
+\end{figure}
+
+Comparando as diferen\c{c}as pareadas entre as tr\^es sementes, fica claro quais ganhos s\~ao consistentes e quais ficam dentro da varia\c{c}\~ao esperada:
+
+\begin{itemize}
+    \item \textbf{Limita\c{c}\~ao do m\'etodo de Otsu:} mesmo rodando a 55,1 FPS em CPU, Otsu obteve apenas $\text{loc\_AP}_{50}=0{,}036$, $\text{Recall Top-1@0.50}=11{,}5\%$ e $\text{IoU m\'edio}=0{,}180$. Isso acontece porque sombras ac\'usticas e regi\~oes mais profundas criam manchas escuras grandes que o limiar global confunde com o n\'odulo (Figura~\ref{fig:qual_falhas}). J\'a todos os detectores neurais passam de $\text{loc\_AP}_{50}=0{,}951$ ($\text{IoU Top-1}$ entre $0{,}781$ e $0{,}832$).
+    \item \textbf{Ganho do \textit{fine-tuning} sobre o \textit{backbone} congelado:} descongelar a ResNet-50 melhorou o desempenho nas tr\^es sementes, com ganho de $+4{,}7\pm 2{,}7$ p.p.\ em $\text{mAP@0.50}$ ($+7{,}8$, $+3{,}6$ e $+2{,}6$ p.p.), $+7{,}4\pm 1{,}7$ p.p.\ em $\text{mAP@0.50:0.95}$ e $+5{,}9\pm 3{,}8$ p.p.\ em F1 Maligno. Como mostra a Figura~\ref{fig:curvas}, essa vantagem j\'a aparece logo na primeira \'epoca e se mant\'em at\'e o fim do treino, indicando que adaptar os filtros ao ru\'ido \textit{speckle} faz diferen\c{c}a.
+    \item \textbf{Faster R-CNN FT vs.\ SSD300-VGG16:} em $\text{mAP@0.50}$, a diferen\c{c}a pareada foi de $+2{,}2\pm 2{,}7$ p.p.\ ($+3{,}5$, $+4{,}1$ e $-0{,}9$ p.p.\ na semente \texttt{2026}), ou seja, \textbf{dentro do desvio padr\~ao}, enquanto o SSD300-VGG16 rodou a \textbf{85,6 FPS} (3,3$\times$ mais r\'apido que os 26,2 FPS do Faster R-CNN FT). Por outro lado, em $\text{mAP@0.50:0.95}$, o Faster R-CNN FT abriu $+8{,}5\pm 2{,}6$ p.p.\ ($+9{,}4$, $+10{,}5$ e $+5{,}6$ p.p.), beneficiado pelo refinamento em dois est\'agios e pela entrada maior (512 contra 300 px).
+    \item \textbf{Comportamento do YOLO11s com aumento alinhado:} o YOLO11s teve a maior localiza\c{c}\~ao pura ($\text{loc\_AP}_{50}=0{,}971$; $\text{IoU Top-1}=0{,}832$) e $\text{mAP@0.50:0.95}$ pr\'oximo ao SSD300 ($0{,}508$), mas ficou atr\'as em $\text{mAP@0.50}$ ($-11{,}5\pm 2{,}3$ p.p.\ frente ao FRCNN FT e $-9{,}2\pm 1{,}8$ p.p.\ frente ao SSD300), principalmente no $\text{AP}_{50}$ maligno ($0{,}628\pm 0{,}047$). Sem \textit{Mosaic} e \textit{MixUp}, a classifica\c{c}\~ao perdeu for\c{c}a, embora o limiar mais baixo da valida\c{c}\~ao ($\tau^*=0{,}27$) tenha gerado sensibilidade maligna de $0{,}756\pm 0{,}038$. Vale destacar que, na Sensibilidade Maligna ($0{,}695$ a $0{,}756$), os desvios padr\~ao dos quatro modelos se sobrep\~oem.
+\end{itemize}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig5_learning_curves.png}
+\caption{Evolu\c{c}\~ao na valida\c{c}\~ao (m\'edia $\pm 1$ DP, 3 sementes) nos modelos TorchVision. O SSD300 atinge seu pico entre as \'epocas 5 e 11 e depois cai, enquanto o Faster R-CNN FT mant\'em vantagem clara em $\text{mAP@0.50:0.95}$.}
+\label{fig:curvas}
+\end{figure}
+
+\subsection{Decomposi\c{c}\~ao de Erros}
+
+Como cada imagem do BUS-BRA tem exatamente uma les\~ao, separamos o resultado de cada imagem de teste (no limiar $\tau^*$) em cinco categorias excludentes: \textit{Acerto limpo} (\texttt{TP\_clean}: $\text{IoU}\ge 0{,}50$ com classe certa e sem caixa da classe oposta), \textit{Dupla predi\c{c}\~ao conflitante} (\texttt{B+M}: o modelo prev\^e as duas classes com $\text{IoU}\ge 0{,}50$ sobre o mesmo n\'odulo), \textit{Erro de classe} (\texttt{CLS\_error}: acertou a posi\c{c}\~ao com $\text{IoU}\ge 0{,}50$, mas errou a classe), \textit{Erro de localiza\c{c}\~ao} ($0{,}10\le\text{IoU}<0{,}50$) e \textit{Les\~ao perdida} (\texttt{MISS\_fn}).
+
+\begin{table}[htb]
+\centering
+\caption{Decomposi\c{c}\~ao de erros no teste (\% das imagens, m\'edia $\pm$ DP em 3 sementes).}
+\label{tab:erros}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Modelo} & \textbf{Subconj.} & \textbf{TP limpo} & \textbf{Dupla (B+M)} & \textbf{Erro Classe} & \textbf{Erro Loc.} & \textbf{Perdida (FN)} & \textbf{FP Fundo/img} \\
+\midrule
+FRCNN Cong. & Benignas  & $72{,}5\pm 4{,}4$ & $7{,}4\pm 5{,}0$ & $8{,}3\pm 1{,}4$  & $0{,}9\pm 0{,}8$ & $11{,}0\pm 8{,}4$ & $0{,}019$ \\
+            & Malignas  & $61{,}7\pm 2{,}7$ & $7{,}9\pm 6{,}5$ & $17{,}2\pm 3{,}9$ & $3{,}2\pm 1{,}9$ & $10{,}0\pm 8{,}1$ & $0{,}004$ \\
+\midrule
+YOLO11s     & Benignas  & $79{,}2\pm 3{,}3$ & $9{,}5\pm 1{,}5$ & $8{,}1\pm 2{,}1$  & $0{,}3\pm 0{,}3$ & $2{,}9\pm 2{,}1$  & $0{,}009$ \\
+            & Malignas  & $63{,}1\pm 4{,}9$ & $12{,}5\pm 1{,}2$ & $17{,}9\pm 4{,}4$ & $2{,}9\pm 1{,}6$ & $3{,}6\pm 0{,}6$  & $0{,}022$ \\
+\midrule
+SSD300      & Benignas  & $72{,}2\pm 2{,}9$ & $4{,}5\pm 6{,}0$ & $10{,}3\pm 1{,}6$ & $1{,}6\pm 1{,}4$ & $11{,}5\pm 3{,}8$ & $0{,}012$ \\
+            & Malignas  & $63{,}8\pm 7{,}6$ & $7{,}5\pm 10{,}4$ & $11{,}5\pm 2{,}5$ & $3{,}6\pm 0{,}6$ & $13{,}6\pm 6{,}5$ & $0{,}007$ \\
+\midrule
+FRCNN FT    & Benignas  & $\mathbf{88{,}5\pm 3{,}6}$ & $4{,}6\pm 1{,}4$ & $5{,}2\pm 2{,}7$  & $0{,}9\pm 0{,}8$ & $\mathbf{0{,}9\pm 0{,}6}$  & $0{,}017$ \\
+            & Malignas  & $61{,}7\pm 1{,}2$ & $10{,}4\pm 4{,}1$ & $23{,}3\pm 4{,}5$ & $2{,}9\pm 0{,}6$ & $\mathbf{1{,}8\pm 0{,}6}$  & $0{,}022$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig3_error_decomposition.png}
+\caption{Decomposi\c{c}\~ao dos desfechos no teste por patologia: (a) les\~oes benignas ($n=194$) e (b) les\~oes malignas ($n=93$). Nas malignas, a maior parte das falhas vem de erro de classe (\texttt{CLS\_error}) e dupla predi\c{c}\~ao conflitante (\texttt{B+M}).}
+\label{fig:erros}
+\end{figure}
+
+A Tabela~\ref{tab:erros} e a Figura~\ref{fig:erros} mostram tr\^es pontos importantes. Primeiro, \textbf{a maior dificuldade \'e classificar malignidade, e n\~ao encontrar a les\~ao}: os falsos positivos de fundo s\~ao muito baixos ($\le 0{,}022$ por imagem) e o erro de localiza\c{c}\~ao nas malignas fica entre 2,9\% e 3,6\%, mas 23,3\% das malignas no \textit{Faster R-CNN FT} s\~ao bem localizadas e marcadas como benignas. Segundo, a \textbf{dupla predi\c{c}\~ao conflitante} aparece em 7,5\% a 12,5\% das malignas porque o NMS padr\~ao roda separado por classe, deixando passar caixas \textit{benign} e \textit{malignant} ao mesmo tempo no mesmo n\'odulo. Terceiro, \textbf{o ajuste fino reduz as les\~oes perdidas de 10,0\%--13,6\% (no modelo congelado e no SSD300) para apenas 1,8\%} no \textit{Faster R-CNN FT}, subindo o acerto limpo geral de 69,0\% para 79,8\%.
+
+\subsection{An\'alise por Escala, Aparelho, BI-RADS e Histologia}
+
+A Figura~\ref{fig:estratificado_esc_ap} e a Tabela~\ref{tab:estratificado} mostram como o tamanho da les\~ao, o aparelho de aquisi\c{c}\~ao e a categoria BI-RADS afetam o desempenho no teste.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig4a_stratified_scale_device.png}
+\caption{Desempenho estratificado no teste ($\text{mAP@0.50}$, m\'edia $\pm$ DP em 3 sementes): (a) por tamanho relativo da les\~ao e (b) por grupo de aparelho.}
+\label{fig:estratificado_esc_ap}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\caption{Desempenho estratificado no teste ($\text{mAP@0.50}$ dos quatro detectores, al\'em de $\text{AP}_{50}$ maligno e acerto limpo \texttt{TP\_clean} do \textit{Faster R-CNN FT}).}
+\label{tab:estratificado}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Estrato} & \textbf{Grupo ($n$; B/M)} & \textbf{FRCNN Cong.} & \textbf{YOLO11s} & \textbf{SSD300} & \textbf{FRCNN FT} & \textbf{FT AP50(M)} & \textbf{FT TP\_clean} \\
+\midrule
+\multirow{3}{*}{Escala} & Pequena ($89$; 77/12) & $0{,}715\pm 0{,}020$ & $0{,}737\pm 0{,}039$ & $0{,}790\pm 0{,}027$ & $0{,}794\pm 0{,}071$ & $0{,}630$ & $87{,}3\%$ \\
+                        & M\'edia ($103$; 68/35) & $0{,}836\pm 0{,}014$ & $0{,}775\pm 0{,}017$ & $0{,}790\pm 0{,}045$ & $0{,}857\pm 0{,}005$ & $0{,}793$ & $79{,}0\%$ \\
+                        & Grande ($95$; 49/46)   & $0{,}785\pm 0{,}013$ & $0{,}690\pm 0{,}022$ & $0{,}865\pm 0{,}013$ & $0{,}857\pm 0{,}036$ & $0{,}826$ & $73{,}7\%$ \\
+\midrule
+\multirow{3}{*}{Aparelho} & GE Logiq 5 ($125$; 89/36) & $0{,}901\pm 0{,}024$ & $0{,}823\pm 0{,}042$ & $0{,}920\pm 0{,}026$ & $\mathbf{0{,}942\pm 0{,}004}$ & $0{,}903$ & $86{,}7\%$ \\
+                          & GE Logiq 7 ($137$; 92/45) & $0{,}718\pm 0{,}048$ & $0{,}680\pm 0{,}022$ & $0{,}762\pm 0{,}006$ & $0{,}755\pm 0{,}034$ & $0{,}625$ & $75{,}4\%$ \\
+                          & Tosh.+U-Sys.\ ($25$; 13/12) & $0{,}772\pm 0{,}040$ & $0{,}727\pm 0{,}115$ & $0{,}720\pm 0{,}114$ & $0{,}857\pm 0{,}084$ & $0{,}909$ & $69{,}3\%$ \\
+\midrule
+\multirow{4}{*}{BI-RADS} & BI-RADS 2 ($70$; 70/0)  & $0{,}993^*$ & $0{,}932^*$ & $0{,}997^*$ & $0{,}998^*$ & --- & $95{,}7\%$ \\
+                         & BI-RADS 3 ($73$; 68/5)  & $0{,}564$ & $0{,}576$ & $0{,}528$ & $0{,}541$ & $0{,}152$ & $84{,}0\%$ \\
+                         & BI-RADS 4 ($123$; 56/67) & $0{,}714$ & $0{,}639$ & $0{,}741$ & $0{,}780$ & $0{,}782$ & $66{,}9\%$ \\
+                         & BI-RADS 5 ($21$; 0/21)  & $0{,}965^*$ & $0{,}953^*$ & $0{,}982^*$ & $0{,}971^*$ & $0{,}971$ & $87{,}3\%$ \\
+\bottomrule
+\multicolumn{8}{l}{\tiny $^*$No teste, BI-RADS 2 cont\'em apenas benignas e BI-RADS 5 apenas malignas ($\text{mAP@0.50}=\text{AP}_{50}$ da classe presente).}
+\end{tabular}}
+\end{table}
+
+Em rela\c{c}\~ao ao \textbf{tamanho da les\~ao}, nas les\~oes pequenas ($\le 4{,}0\%$ da imagem; 77 benignas e 12 malignas), a localiza\c{c}\~ao continua alta ($\text{loc\_AP}_{50}$ entre $0{,}962$ e $0{,}985$), mas o $\text{AP}_{50}$ maligno cai para $0{,}489$--$0{,}630$ (frente a $0{,}751$--$0{,}836$ nas grandes) e o acerto em malignas cai para 47,2\%--58,3\%. Como os tumores malignos s\~ao 2,2 vezes maiores no treino, as redes acabam associando tamanho pequeno \`a classe benigna e subdiagnosticam carcinomas menores. J\'a nas les\~oes grandes, o YOLO11s cai para $0{,}690$ ao trocar benignas grandes por malignas ($\text{AP}_{50}$ benigno de $0{,}740$).
+
+Quanto aos \textbf{aparelhos}, todos os modelos caem de 14 a 19 p.p.\ do GE Logiq 5 para o GE Logiq 7 (no \textit{Faster R-CNN FT}, de $0{,}942\pm 0{,}004$ para $0{,}755\pm 0{,}034$, queda de $18{,}7$ p.p.), mesmo havendo mais imagens do GE Logiq 7 no treino (630 contra 565). Cruzando os metadados, dois fatores combinados explicam essa queda. Primeiro, a resolu\c{c}\~ao \'e menor: as imagens do GE Logiq 7 t\^em mediana de $276\times 352$ px ($\approx 97{,}5$ mil pixels), 32\% menos pixels que no GE Logiq 5 ($323\times 449$ px; $\approx 144{,}5$ mil pixels), o que reduz detalhes das bordas. Segundo, a mistura cl\'inica \'e diferente: no teste, 53,3\% dos exames do GE Logiq 7 pertencem \`a categoria amb\'igua BI-RADS 4 (e apenas 13,9\% s\~ao BI-RADS 2 ou 5), contra 25,6\% de BI-RADS 4 e 53,6\% de BI-RADS 2/5 no GE Logiq 5 (padr\~ao que tamb\'em aparece na base inteira: 40,2\% contra 29,2\%). Nos aparelhos minorit\'arios (\textit{Toshiba + U-Systems}, $n=25$), o desvio sobe para $\pm 0{,}084$--$0{,}115$ pelo baixo n\'umero de amostras.
+
+Olhando para \textbf{BI-RADS e histologia}, o \textit{Faster R-CNN FT} chega a 95,7\% e 87,3\% de acerto limpo em BI-RADS 2 e 5, mas cai para 66,9\% na faixa indeterminada BI-RADS 4 ($n=123$, com 18,4\% de erro de classe). Esse comportamento bate com a baixa especificidade cl\'inica (55,2\%--56,6\%) e a sobreposi\c{c}\~ao de caracter\'isticas ecogr\'aficas observadas no Brasil por \cite{nascimento2009birads}. Nos \textbf{5 tumores malignos classificados como BI-RADS 3} pelos radiologistas, os modelos acertaram apenas 6,7\% a 40,0\% ($\text{AP}_{50}$ maligno de $0{,}109$--$0{,}218$), acompanhando a pr\'opria dificuldade do exame cl\'inico. Por subtipo histol\'ogico, cistos ($n=16$; 91,7\%), fibroadenomas ($n=129$; 92,2\%) e carcinomas lobulares invasivos ($n=7$; 100\%) t\^em alto acerto limpo, enquanto altera\c{c}\~oes fibroc\'isticas ($n=14$; 69,0\%) e carcinomas ductais invasivos ($n=72$; 66,7\%, com 19,0\% de erro de classe) concentram a maioria das trocas.
+
+\subsection{An\'alise Qualitativa das Falhas}
+
+A Figura~\ref{fig:qual_falhas} mostra quatro falhas t\'ipicas do \textit{Faster R-CNN FT} (semente \texttt{42}) no teste, junto com a caixa Top-1 do Otsu. Nos casos de acerto limpo (como \texttt{bus\_0673-l}, BI-RADS 5, e \texttt{bus\_0504-l}, cisto pequeno BI-RADS 2, dispon\'iveis no reposit\'orio), o detector chega a confian\c{c}a $1{,}00$ e $\text{IoU}>0{,}90$. J\'a nas falhas da figura, \texttt{bus\_0106-r} (adenocarcinoma BI-RADS 4) tem formato oval e margens bem definidas, levando a um falso negativo confiante (\texttt{B:1.00}), enquanto \texttt{bus\_0229-l} (papiloma intraductal benigno BI-RADS 4) tem textura irregular e gera falso positivo (\texttt{M:0.98}). Esse mesmo tipo de troca entre bordas regulares em tumores malignos e bordas irregulares em les\~oes benignas tamb\'em foi observado em ultrassom por \cite{diniz2024efficientensemble} e coincide com os 17,6\%--19,7\% de malignidade em margens circunscritas relatados por \cite{nascimento2009birads}. Por fim, \texttt{bus\_0015-s} (tumor filoide maligno, de aspecto intermedi\'ario) mostra a dupla predi\c{c}\~ao conflitante (\texttt{B:0.86} e \texttt{M:0.73}), e \texttt{bus\_0045-r} ilustra um caso raro de les\~ao perdida (\texttt{MISS\_fn}) misturada \`a sombra posterior difusa, onde o Otsu acaba marcando toda a regi\~ao escura.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig6b_qualitative_failures.png}
+\caption{Quatro modos de falha reais no teste (\textit{Faster R-CNN FT}, semente \texttt{42}, vs.\ Otsu Top-1): falso negativo cl\'inico (\texttt{bus\_0106-r}), falso positivo (\texttt{bus\_0229-l}), dupla predi\c{c}\~ao conflitante (\texttt{bus\_0015-s}) e les\~ao perdida sob sombra difusa (\texttt{bus\_0045-r}).}
+\label{fig:qual_falhas}
+\end{figure}
+
+\section{Limita\c{c}\~oes}
+\label{sec:limitacoes}
+
+Os resultados obtidos \textbf{n\~ao permitem} uso cl\'inico direto nem generaliza\c{c}\~ao para outros hospitais, devido \`as seguintes limita\c{c}\~oes:
+
+\begin{enumerate}
+    \item \textbf{Sem valida\c{c}\~ao externa:} todos os exames v\^em de um \'unico hospital (INCA-RJ), sem teste em coortes externas como BUSI ou BrEaST.
+    \item \textbf{Artefatos gravados nas imagens:} \textit{calipers} aparecem nas bordas em 50\% (12/24) da amostra auditada e textos/logos em 79\% (19/24); sem remo\c{c}\~ao por \textit{inpainting}, parte da alta localiza\c{c}\~ao ($\text{loc\_AP}_{50}=0{,}95$--$0{,}97$) pode depender de pistas ausentes num exame ao vivo.
+    \item \textbf{Poucos exames em aparelhos minorit\'arios:} o teste tem apenas 22 imagens de Toshiba e 3 de U-Systems (2 pacientes), impedindo conclus\~oes isoladas.
+    \item \textbf{Uma les\~ao por imagem e sem exames normais:} 100\% das imagens t\^em exatamente um n\'odulo, sem avaliar falsos positivos em tecido normal ou casos multiles\~ao.
+    \item \textbf{Diferen\c{c}as dentro do desvio e efeito do aumento de dados:} a diferen\c{c}a de $+2{,}2\pm 2{,}7$ p.p.\ em $\text{mAP@0.50}$ entre \textit{Faster R-CNN FT} e \textit{SSD300-VGG16} e as varia\c{c}\~oes na Sensibilidade Maligna est\~ao dentro do desvio padr\~ao; desativar \textit{Mosaic} e \textit{MixUp} no YOLO11s (para manter a compara\c{c}\~ao justa) tamb\'em pode limitar seu desempenho padr\~ao.
+\end{enumerate}
+
+\section{Conclus\~ao}
+
+Com base nos experimentos realizados, chegamos a quatro conclus\~oes principais. Primeiro, a auditoria encontrou defeitos reais nos dados, como a caixa errada em \texttt{bus\_0845-s}, \textit{calipers} nas bordas e vazamento de 201 a 245 pacientes nas colunas \texttt{valid\_*} das divis\~oes oficiais. Segundo, com divis\~ao por paciente e aumento de dados alinhado, todos os detectores neurais superaram com folga o m\'etodo de Otsu ($\text{loc\_AP}_{50}\ge 0{,}951$ contra $0{,}036$), e o ajuste fino completo do \textit{Faster R-CNN} melhorou consistentemente o modelo congelado ($+4{,}7$ p.p.\ em $\text{mAP@0.50}$ e $+7{,}4$ p.p.\ em $\text{mAP@0.50:0.95}$). Terceiro, o \textit{Faster R-CNN FT} liderou em precis\~ao de localiza\c{c}\~ao ($\text{mAP@0.50:0.95}=0{,}578\pm 0{,}024$) e F1 maligno ($0{,}710\pm 0{,}013$), enquanto o \textit{SSD300-VGG16} empatou dentro do desvio em $\text{mAP@0.50}$ ($0{,}831\pm 0{,}022$) rodando 3,3 vezes mais r\'apido (85,6 FPS). Quarto, os erros se concentraram na classifica\c{c}\~ao de malignidade em n\'odulos pequenos, BI-RADS 4 e malignos BI-RADS 3, e a queda de 14 a 19 p.p.\ no GE Logiq 7 foi explicada pela menor resolu\c{c}\~ao ($-32\%$ pixels) e pela maior concentra\c{c}\~ao de exames BI-RADS 4 (53,3\% contra 25,6\%).
+
+Como trabalhos futuros, vale testar a remo\c{c}\~ao de \textit{calipers} por \textit{inpainting}, aplicar NMS \textit{class-agnostic} para evitar duplas predi\c{c}\~oes conflitantes, avaliar abla\c{c}\~oes de aumento de dados (como \textit{Mosaic}) com maior peso para falsos negativos e validar os modelos em bases externas que incluam exames normais.
+
+\section{Disponibilidade}
+
+Os seis scripts do projeto (\texttt{scripts/01\_*} a \texttt{06\_*}), a divis\~ao congelada por paciente (\texttt{data/processed/busbra\_splits.csv}), as vers\~oes das bibliotecas (\texttt{requirements.txt}) e o \texttt{README.md} permitem reproduzir os experimentos a partir da base BUS-BRA no Zenodo (\url{https://zenodo.org/records/8231412}), usando semente \texttt{2026} na divis\~ao e sementes \texttt{42, 123, 2026} nos treinos. Reposit\'orio do projeto: \url{https://github.com/claudioeloyjr/projTopicosEspCompGrafica}.
+
+\vspace{4pt}
+{\small\noindent\textbf{Nota sobre uso de assistentes de IA.} Neste trabalho, o assistente \emph{Antigravity (Google DeepMind)} foi utilizado como apoio na escrita, na revis\~ao de texto e de c\'odigo (busca por erros e inconsist\^encias) e na formata\c{c}\~ao do manuscrito em \LaTeX{} no modelo da SBC. Os experimentos foram executados localmente pelo autor.}
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}

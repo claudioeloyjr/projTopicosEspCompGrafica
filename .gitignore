@@ -1,0 +1,23 @@
+# Ambiente virtual e cache Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Dados brutos e cópia YOLO (baixar do Zenodo conforme README)
+data/raw/
+data/processed/yolo_busbra/
+
+# Pesos pesados e checkpoints (gerados ao treinar)
+*.pt
+*.pth
+outputs/checkpoints/
+outputs/yolo_runs/
+
+# Arquivos auxiliares de compilação LaTeX
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc

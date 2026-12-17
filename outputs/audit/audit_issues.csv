@@ -1,0 +1,6 @@
+ID,Case,issue,detail
+bus_0845-s,845,bbox_mask_mismatch,"iou=0.3713, csv=[214, 77, 164, 100], mask=[291,107,87,70]"
+bus_0856-l,856,csv_dim_mismatch,"csv=(387,405) actual=(387,353)"
+bus_0857-r,857,csv_dim_mismatch,"csv=(384,409) actual=(384,393)"
+bus_0912-l,912,csv_dim_mismatch,"csv=(360,354) actual=(360,352)"
+bus_0990-l,990,csv_dim_mismatch,"csv=(540,354) actual=(540,352)"

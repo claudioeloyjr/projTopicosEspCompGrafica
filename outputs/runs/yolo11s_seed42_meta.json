@@ -1,0 +1,33 @@
+{
+  "model": "yolo11s",
+  "weights": "yolo11s.pt",
+  "seed": 42,
+  "epochs": 30,
+  "imgsz": 512,
+  "batch_size": 16,
+  "n_params_total": 9458752,
+  "n_params_trainable": 9458752,
+  "train_seconds": 495.3,
+  "val_metrics": {
+    "mAP50": 0.744686683833516,
+    "mAP75": 0.6050726094922401,
+    "mAP50_95": 0.5170740500232889,
+    "AP50_benign": 0.8542732149294113,
+    "AP50_malignant": 0.6351001527376208,
+    "loc_AP50": 0.9590956558283654,
+    "loc_top1_recall50": 0.960431654676259,
+    "loc_top1_mean_iou": 0.8310719581331225
+  },
+  "test_metrics": {
+    "mAP50": 0.7693066269068094,
+    "mAP75": 0.6244615410405776,
+    "mAP50_95": 0.5277700149717934,
+    "AP50_benign": 0.8666729223971821,
+    "AP50_malignant": 0.6719403314164366,
+    "loc_AP50": 0.9733704246226631,
+    "loc_top1_recall50": 0.9721254355400697,
+    "loc_top1_mean_iou": 0.8386963056147422
+  },
+  "test_ms_per_img": 23.87,
+  "test_fps": 41.89
+}

@@ -1,0 +1,108 @@
+{
+  "split_seed": 2026,
+  "patient_overlap_train_val": 0,
+  "patient_overlap_train_test": 0,
+  "patient_overlap_val_test": 0,
+  "scale_tertile_thresholds_from_train": {
+    "q33": 0.04020364485564585,
+    "q67": 0.09641182182177309
+  },
+  "splits": {
+    "train": {
+      "n_images": 1310,
+      "pct_images": 69.87,
+      "n_patients": 744,
+      "pct_patients": 69.92,
+      "pathology_images": {
+        "benign": 888,
+        "malignant": 422
+      },
+      "malignant_rate_images_pct": 32.21,
+      "pathology_patients": {
+        "benign": 506,
+        "malignant": 238
+      },
+      "device_images": {
+        "GE Logiq 7 @10-14MHz": 630,
+        "GE Logiq 5 @10-12MHz": 565,
+        "Toshiba Aplio 300 @12-14 MHz": 97,
+        "U-Systems @10-14MHz": 18
+      },
+      "device_patients": {
+        "GE Logiq 5 @10-12MHz": 343,
+        "GE Logiq 7 @10-14MHz": 341,
+        "Toshiba Aplio 300 @12-14 MHz": 50,
+        "U-Systems @10-14MHz": 10
+      },
+      "scale_bins_images": {
+        "small": 437,
+        "large": 437,
+        "medium": 436
+      }
+    },
+    "val": {
+      "n_images": 278,
+      "pct_images": 14.83,
+      "n_patients": 160,
+      "pct_patients": 15.04,
+      "pathology_images": {
+        "benign": 186,
+        "malignant": 92
+      },
+      "malignant_rate_images_pct": 33.09,
+      "pathology_patients": {
+        "benign": 108,
+        "malignant": 52
+      },
+      "device_images": {
+        "GE Logiq 7 @10-14MHz": 135,
+        "GE Logiq 5 @10-12MHz": 119,
+        "Toshiba Aplio 300 @12-14 MHz": 20,
+        "U-Systems @10-14MHz": 4
+      },
+      "device_patients": {
+        "GE Logiq 5 @10-12MHz": 74,
+        "GE Logiq 7 @10-14MHz": 73,
+        "Toshiba Aplio 300 @12-14 MHz": 11,
+        "U-Systems @10-14MHz": 2
+      },
+      "scale_bins_images": {
+        "large": 97,
+        "medium": 93,
+        "small": 88
+      }
+    },
+    "test": {
+      "n_images": 287,
+      "pct_images": 15.31,
+      "n_patients": 160,
+      "pct_patients": 15.04,
+      "pathology_images": {
+        "benign": 194,
+        "malignant": 93
+      },
+      "malignant_rate_images_pct": 32.4,
+      "pathology_patients": {
+        "benign": 108,
+        "malignant": 52
+      },
+      "device_images": {
+        "GE Logiq 7 @10-14MHz": 137,
+        "GE Logiq 5 @10-12MHz": 125,
+        "Toshiba Aplio 300 @12-14 MHz": 22,
+        "U-Systems @10-14MHz": 3
+      },
+      "device_patients": {
+        "GE Logiq 7 @10-14MHz": 74,
+        "GE Logiq 5 @10-12MHz": 73,
+        "Toshiba Aplio 300 @12-14 MHz": 11,
+        "U-Systems @10-14MHz": 2
+      },
+      "scale_bins_images": {
+        "medium": 103,
+        "large": 95,
+        "small": 89
+      }
+    }
+  }
+}

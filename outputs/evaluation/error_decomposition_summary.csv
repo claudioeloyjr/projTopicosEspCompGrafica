@@ -1,0 +1,13 @@
+model,pathology_subset,TP_clean_pct_mean,TP_clean_pct_std,TP_dual_conflict_pct_mean,TP_dual_conflict_pct_std,CLS_error_pct_mean,CLS_error_pct_std,LOC_error_pct_mean,LOC_error_pct_std,MISS_fn_pct_mean,MISS_fn_pct_std,bg_fp_per_img_mean,bg_fp_per_img_std
+fasterrcnn_frozen,all,68.99,2.51,7.55,5.45,11.15,1.21,1.63,0.88,10.69,8.31,0.014,0.009
+fasterrcnn_frozen,benign,72.51,4.38,7.39,4.95,8.25,1.36,0.86,0.79,11.0,8.4,0.019,0.012
+fasterrcnn_frozen,malignant,61.65,2.71,7.89,6.48,17.2,3.88,3.23,1.86,10.04,8.14,0.004,0.006
+yolo11s,all,73.98,0.88,10.45,0.6,11.27,2.13,1.16,0.4,3.14,1.39,0.013,0.012
+yolo11s,benign,79.21,3.31,9.45,1.49,8.08,2.08,0.34,0.3,2.92,2.08,0.009,0.008
+yolo11s,malignant,63.08,4.85,12.54,1.24,17.92,4.35,2.87,1.64,3.58,0.62,0.022,0.028
+ssd300_vgg16,all,69.45,2.24,5.46,7.36,10.69,0.53,2.21,0.8,12.2,4.28,0.01,0.012
+ssd300_vgg16,benign,72.16,2.87,4.47,5.95,10.31,1.55,1.55,1.36,11.51,3.8,0.012,0.012
+ssd300_vgg16,malignant,63.8,7.63,7.53,10.37,11.47,2.48,3.58,0.62,13.62,6.48,0.007,0.012
+fasterrcnn_ft,all,79.79,2.09,6.5,1.75,11.03,0.4,1.51,0.73,1.16,0.53,0.019,0.005
+fasterrcnn_ft,benign,88.49,3.62,4.64,1.36,5.15,2.73,0.86,0.79,0.86,0.6,0.017,0.006
+fasterrcnn_ft,malignant,61.65,1.24,10.39,4.07,23.3,4.48,2.87,0.62,1.79,0.62,0.022,0.011

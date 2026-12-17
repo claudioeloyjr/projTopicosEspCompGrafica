@@ -1,0 +1,288 @@
+{
+  "n_rows_csv": 1875,
+  "n_images_dir": 1875,
+  "n_masks_dir": 1875,
+  "missing_imgs": [],
+  "orphan_imgs": [],
+  "missing_masks": [],
+  "orphan_masks": [],
+  "missing_csv_values": {},
+  "exact_duplicate_groups": 0,
+  "exact_duplicates_detail": [],
+  "n_unique_patients": 1064,
+  "images_per_patient_counts": {
+    "1": 253,
+    "2": 811
+  },
+  "patients_with_multi_pathology": 0,
+  "patients_with_multi_birads": 1,
+  "patients_with_multi_device": 0,
+  "patients_with_multi_histology": 0,
+  "pathology_by_image": {
+    "benign": 1268,
+    "malignant": 607
+  },
+  "pathology_by_patient": {
+    "benign": 722,
+    "malignant": 342
+  },
+  "birads_by_image": {
+    "2": 562,
+    "3": 463,
+    "4": 693,
+    "5": 157
+  },
+  "device_by_image": {
+    "GE Logiq 7 @10-14MHz": 902,
+    "GE Logiq 5 @10-12MHz": 809,
+    "Toshiba Aplio 300 @12-14 MHz": 139,
+    "U-Systems @10-14MHz": 25
+  },
+  "side_by_image": {
+    "left": 811,
+    "right": 811,
+    "single": 253
+  },
+  "top_histology": {
+    "fibroadenoma": 835,
+    "invasive ductal carcinoma": 520,
+    "cyst": 142,
+    "fibrocystic changes": 106,
+    "invasive lobular carcinoma": 42,
+    "intraductal papilloma": 41,
+    "sclerosing adenosis": 37,
+    "hyperplasia": 31,
+    "lipoma": 17,
+    "phyllodes tumor": 13,
+    "papillary carcinoma": 11,
+    "mastitis": 10,
+    "mucinous carcinoma": 8,
+    "fat necrosis": 8,
+    "hamartoma": 7
+  },
+  "n_unique_histology": 28,
+  "device_x_pathology_image": {
+    "benign": {
+      "GE Logiq 5 @10-12MHz": 566,
+      "GE Logiq 7 @10-14MHz": 617,
+      "Toshiba Aplio 300 @12-14 MHz": 71,
+      "U-Systems @10-14MHz": 14
+    },
+    "malignant": {
+      "GE Logiq 5 @10-12MHz": 243,
+      "GE Logiq 7 @10-14MHz": 285,
+      "Toshiba Aplio 300 @12-14 MHz": 68,
+      "U-Systems @10-14MHz": 11
+    }
+  },
+  "device_x_pathology_patient": {
+    "benign": {
+      "GE Logiq 5 @10-12MHz": 350,
+      "GE Logiq 7 @10-14MHz": 327,
+      "Toshiba Aplio 300 @12-14 MHz": 37,
+      "U-Systems @10-14MHz": 8
+    },
+    "malignant": {
+      "GE Logiq 5 @10-12MHz": 140,
+      "GE Logiq 7 @10-14MHz": 161,
+      "Toshiba Aplio 300 @12-14 MHz": 35,
+      "U-Systems @10-14MHz": 6
+    }
+  },
+  "birads_x_pathology_image": {
+    "benign": {
+      "2": 552,
+      "3": 432,
+      "4": 280,
+      "5": 4
+    },
+    "malignant": {
+      "2": 10,
+      "3": 31,
+      "4": 413,
+      "5": 153
+    }
+  },
+  "image_modes": {
+    "L": 1875
+  },
+  "mask_modes": {
+    "1": 1875
+  },
+  "mask_unique_value_patterns": {
+    "(0, 1)": 1875
+  },
+  "resolution_stats": {
+    "width_min": 240,
+    "width_median": 286.0,
+    "width_mean": 321.3104,
+    "width_max": 579,
+    "height_min": 268,
+    "height_median": 383.0,
+    "height_mean": 391.2512,
+    "height_max": 478,
+    "n_unique_resolutions": 713
+  },
+  "lesion_scale_stats": {
+    "mask_area_ratio_min": 0.0060902936689549965,
+    "mask_area_ratio_q25": 0.03301067986746631,
+    "mask_area_ratio_median": 0.06217889349256642,
+    "mask_area_ratio_q75": 0.11807803268433886,
+    "mask_area_ratio_max": 0.5753866551849042,
+    "bbox_area_ratio_median": 0.09038886809784642,
+    "bbox_w_min": 27.0,
+    "bbox_w_median": 131.0,
+    "bbox_w_max": 389.0,
+    "bbox_h_min": 17.0,
+    "bbox_h_median": 82.0,
+    "bbox_h_max": 380.0,
+    "median_mask_area_ratio_by_pathology": {
+      "benign": 0.04648738312874877,
+      "malignant": 0.10177762286510979
+    },
+    "iou_mask_bbox_min": 0.37134146341463414,
+    "iou_mask_bbox_median": 0.9802989130434783,
+    "iou_mask_bbox_lt_099": 1754,
+    "iou_mask_bbox_lt_090": 1,
+    "touches_border_count": 12,
+    "has_color_pixels_count": 0,
+    "multi_component_masks": 0
+  },
+  "issues_count_by_type": {
+    "csv_dim_mismatch": 4,
+    "bbox_mask_mismatch": 1
+  },
+  "cv_splits_audit": {
+    "5-fold-cv.csv": {
+      "columns": [
+        "ID",
+        "Pathology",
+        "kFold",
+        "valid_1",
+        "valid_2",
+        "valid_3",
+        "valid_4",
+        "valid_5"
+      ],
+      "rows": 1875,
+      "head": [
+        {
+          "ID": "bus_0001-l",
+          "Pathology": "malignant",
+          "kFold": 3,
+          "valid_1": 1.0,
+          "valid_2": 1.0,
+          "valid_3": NaN,
+          "valid_4": 1.0,
+          "valid_5": 1.0
+        },
+        {
+          "ID": "bus_0001-r",
+          "Pathology": "malignant",
+          "kFold": 3,
+          "valid_1": 1.0,
+          "valid_2": 1.0,
+          "valid_3": NaN,
+          "valid_4": 1.0,
+          "valid_5": 1.0
+        },
+        {
+          "ID": "bus_0002-l",
+          "Pathology": "benign",
+          "kFold": 5,
+          "valid_1": 1.0,
+          "valid_2": 1.0,
+          "valid_3": 1.0,
+          "valid_4": 1.0,
+          "valid_5": NaN
+        }
+      ],
+      "patient_leakage_per_col": {
+        "kFold": 0,
+        "valid_1": 210,
+        "valid_2": 201,
+        "valid_3": 212,
+        "valid_4": 216,
+        "valid_5": 211
+      }
+    },
+    "10-fold-cv.csv": {
+      "columns": [
+        "ID",
+        "Pathology",
+        "kFold",
+        "valid_1",
+        "valid_2",
+        "valid_3",
+        "valid_4",
+        "valid_5",
+        "valid_6",
+        "valid_7",
+        "valid_8",
+        "valid_9",
+        "valid_10"
+      ],
+      "rows": 1875,
+      "head": [
+        {
+          "ID": "bus_0001-l",
+          "Pathology": "malignant",
+          "kFold": 9,
+          "valid_1": 1.0,
+          "valid_2": 0.0,
+          "valid_3": 1.0,
+          "valid_4": 1.0,
+          "valid_5": 1.0,
+          "valid_6": 1.0,
+          "valid_7": 1.0,
+          "valid_8": 1.0,
+          "valid_9": NaN,
+          "valid_10": 1.0
+        },
+        {
+          "ID": "bus_0001-r",
+          "Pathology": "malignant",
+          "kFold": 9,
+          "valid_1": 0.0,
+          "valid_2": 1.0,
+          "valid_3": 1.0,
+          "valid_4": 1.0,
+          "valid_5": 1.0,
+          "valid_6": 0.0,
+          "valid_7": 1.0,
+          "valid_8": 1.0,
+          "valid_9": NaN,
+          "valid_10": 1.0
+        },
+        {
+          "ID": "bus_0002-l",
+          "Pathology": "benign",
+          "kFold": 3,
+          "valid_1": 1.0,
+          "valid_2": 1.0,
+          "valid_3": NaN,
+          "valid_4": 0.0,
+          "valid_5": 1.0,
+          "valid_6": 1.0,
+          "valid_7": 1.0,
+          "valid_8": 1.0,
+          "valid_9": 0.0,
+          "valid_10": 0.0
+        }
+      ],
+      "patient_leakage_per_col": {
+        "kFold": 0,
+        "valid_1": 244,
+        "valid_2": 234,
+        "valid_3": 239,
+        "valid_4": 245,
+        "valid_5": 236,
+        "valid_6": 227,
+        "valid_7": 228,
+        "valid_8": 221,
+        "valid_9": 240,
+        "valid_10": 236
+      }
+    }
+  }
+}
