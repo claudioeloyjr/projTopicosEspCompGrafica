@@ -1,7 +1,7 @@
 # Detecção de Lesões Mamárias em Ultrassom (BUS-BRA): Dois Estágios vs. Estágio Único sob Divisão por Paciente
 
 **Autor:** Cláudio Roberto Silveira Eloy Junior  
-**Programa:** Programa de Pós-Graduação em Engenharia Elétrica (PPGEEC) — Universidade Federal do Recôncavo da Bahia (UFRB)  
+**Curso:** Engenharia de Computação — Universidade Federal do Recôncavo da Bahia (UFRB)  
 **Disciplina:** Tópico Especial em Computação Gráfica / Visão Computacional (2026.2)
 
 ---
