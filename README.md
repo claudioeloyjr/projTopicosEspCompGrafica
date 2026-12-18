@@ -8,7 +8,7 @@
 
 ## Visão Geral
 
-Este repositório contém o código reprodutível, os relatórios de auditoria e avaliação, e o manuscrito em LaTeX no padrão da SBC (`paper/artigo_sbc.tex` / `paper/artigo_sbc.pdf`) comparando detectores de dois estágios (**Faster R-CNN**) e de estágio único (**SSD300-VGG16** e **YOLO11s**) contra linhas de base clássica (**Otsu**) e neural congelada (**Faster R-CNN congelado**) no conjunto público brasileiro **BUS-BRA** (Gómez-Flores et al., *Medical Physics*, 2024).
+Este repositório contém o código reprodutível, os relatórios de auditoria e avaliação, e o manuscrito em LaTeX no padrão da SBC (`paper/Detecção de Lesões Mamárias em Ultrassom.tex` / `.pdf`) comparando detectores de dois estágios (**Faster R-CNN**) e de estágio único (**SSD300-VGG16** e **YOLO11s**) contra linhas de base clássica (**Otsu**) e neural congelada (**Faster R-CNN congelado**) no conjunto público brasileiro **BUS-BRA** (Gómez-Flores et al., *Medical Physics*, 2024).
 
 ### Pontos Metodológicos Principais
 - **Auditoria prévia dos dados:** `scripts/01_audit_busbra.py` verifica contagem, resoluções, classes, aparelhos, divergência `BBOX` vs. máscara (`bus_0845-s`, IoU = 0,371), 4 divergências de altura no CSV e vazamento de pacientes nas colunas `valid_*` oficiais.
@@ -46,8 +46,8 @@ projeto-final-busbra/
 │   ├── predictions/                # Predições padronizadas em JSON (val e test)
 │   └── evaluation/                 # Tabelas finais (CSV/JSON) e figuras em 300 DPI
 └── paper/
-    ├── artigo_sbc.tex              # Manuscrito SBC (12 páginas)
-    ├── artigo_sbc.pdf              # PDF compilado pronto para entrega
+    ├── Detecção de Lesões Mamárias em Ultrassom.tex  # Manuscrito SBC (12 páginas)
+    ├── Detecção de Lesões Mamárias em Ultrassom.pdf  # PDF compilado pronto para entrega
     ├── referencias.bib             # Referências primárias verificadas
     ├── sbc-template.sty            # Estilo oficial SBC
     ├── sbc.bst                     # Estilo bibliográfico SBC
@@ -99,10 +99,10 @@ python scripts/06_evaluate_and_analyze.py
 ### 4. Compilar o artigo em LaTeX (opcional)
 ```powershell
 cd paper
-pdflatex artigo_sbc.tex
-bibtex artigo_sbc
-pdflatex artigo_sbc.tex
-pdflatex artigo_sbc.tex
+pdflatex "Detecção de Lesões Mamárias em Ultrassom.tex"
+bibtex "Detecção de Lesões Mamárias em Ultrassom"
+pdflatex "Detecção de Lesões Mamárias em Ultrassom.tex"
+pdflatex "Detecção de Lesões Mamárias em Ultrassom.tex"
 ```
 
 ---
